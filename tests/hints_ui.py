@@ -43,6 +43,9 @@ def main():
         rendered('INSERT · Enter: confirm')
         ui.request('nvim_ui_try_resize', [18, 8])
         rendered('INSERT')
+        lua("ctx.set_status(string.rep('长预览',10000))")
+        rendered('…')
+        assert lua('return #vim.api.nvim_buf_get_lines(input.get_layout().buf,0,-1,false)') == 1
         lua('h.cancel()')
         assert lua('return input.get_window()') is None
         assert lua("for _,w in ipairs(vim.api.nvim_list_wins()) do if vim.api.nvim_win_get_config(w).relative~='' then return false end end;return true")

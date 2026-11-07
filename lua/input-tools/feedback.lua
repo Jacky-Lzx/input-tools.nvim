@@ -7,15 +7,17 @@ local function clip(text, width)
   if vim.fn.strdisplaywidth(text) <= width then
     return text
   end
-  local chars = vim.fn.strchars(text)
-  while chars > 0 do
-    local part = vim.fn.strcharpart(text, 0, chars)
+  local first, last, best = 0, vim.fn.strchars(text), ""
+  while first <= last do
+    local middle = math.floor((first + last) / 2)
+    local part = vim.fn.strcharpart(text, 0, middle)
     if vim.fn.strdisplaywidth(part) < width then
-      return part .. "…"
+      best, first = part, middle + 1
+    else
+      last = middle - 1
     end
-    chars = chars - 1
   end
-  return width > 0 and "…" or ""
+  return width > 0 and best .. "…" or ""
 end
 
 function M.close(a)
