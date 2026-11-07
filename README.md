@@ -41,6 +41,21 @@ require("input-tools").setup({})
 Press `:`, `/` or `?` to use the floating command line with native editing,
 history and completion. Other interactive prompts retain their native meanings.
 
+Callers can prefill an editable input and select just one fragment:
+
+```lua
+require("input-tools").input({
+  vim_mode = true,
+  default = { "src/", { text = "old_name", selected = true }, ".lua" },
+}, function(value)
+  -- Typing new_name and confirming returns "src/new_name.lua".
+end)
+```
+
+The selected fragment starts with the cursor at its beginning. Use
+`cursor = "end"` on that fragment for the other end, or a `{ cursor = true }`
+marker in an unselected default to position the insertion cursor.
+
 ## Documentation
 
 - [Complete reference](doc/input-tools.txt) — `:help input-tools`.

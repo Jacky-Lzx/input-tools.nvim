@@ -185,8 +185,9 @@ input(opts?, callback)   General input API for any consumer. Accepts vim_mode/
                          vim_mode=false (default): native command-line engine;
                          native display is used if the renderer is disabled.
                          vim_mode=true: focusable scratch buffer, initially in
-                         Insert mode. Esc enters Normal; native motions, ciw,
-                         undo/redo work. Enter confirms in Normal or Insert.
+                         Insert mode, or Select for a selected default fragment.
+                         Esc enters Normal; native motions, ciw, undo/redo work.
+                         Enter confirms in Normal, Insert or Select.
                          Ctrl-C cancels; Normal-mode Esc cancels too. A
                              visible
                          completion menu consumes Enter to accept its item
@@ -199,6 +200,8 @@ input(opts?, callback)   General input API for any consumer. Accepts vim_mode/
                          Vim mode returns {cancel=function}; cancel is
                              idempotent.
                          It can open without enabling the cmdline renderer.
+                         default accepts a string, or a fragment list in Vim
+                         mode; see |input-tools-composed-defaults|.
                          get_layout().vim_mode=true identifies this float.
                          Both modes support completion/highlight
                              specifications.
@@ -488,11 +491,13 @@ on the editable line. When there is no border or the renderer is disabled,
 title-only inputs use an inline label. Titles do not leak to later calls or
 nested command-line expressions.
 
-In Vim mode the buffer starts in Insert at the end of `default`. `Esc`
-switches to Normal for motions, operators such as `ciw`, and undo/redo.
-`Enter` confirms from Normal or Insert (with an active completion menu it
-accepts that item first). `Ctrl-C` cancels from either mode; `Esc` in Normal
-also cancels. Closing the input, leaving its window, calling
+In Vim mode a string `default` starts in Insert with the cursor at its end.
+Composed defaults can instead start with a selection or an interior cursor;
+see |input-tools-composed-defaults|. `Esc` switches to Normal for motions,
+operators such as `ciw`, and undo/redo.
+`Enter` confirms from Normal, Insert or Select (with an active completion menu
+it accepts that item first). `Ctrl-C` cancels from any of these modes; `Esc`
+in Normal also cancels. Closing the input, leaving its window, calling
 `teardown()`/`disable()`, or opening a newer Vim input cancels it exactly
 once. Only input-buffer mappings are installed. The source window regains
 focus before the scheduled callback runs; accepted empty text is `""`,
@@ -510,6 +515,52 @@ receive the current argument, full input and byte cursor position. Callback
 names may use `v:lua.`. No completion specification means external Blink
 suggestions remain disabled in this scratch input; rename therefore keeps its
 existing editing behavior.
+
+COMPOSED DEFAULTS                         *input-tools-composed-defaults*
+
+With `vim_mode=true`, `default` also accepts a list of text fragments:
+
+>lua
+    require("input-tools").input({
+      vim_mode = true,
+      default = {
+        "src/",
+        { text = "old_name", selected = true },
+        ".lua",
+      },
+    }, function(value)
+      -- Typing new_name and confirming returns "src/new_name.lua".
+    end)
+<
+
+String fragments and `{text="..."}` fragments fill the editable buffer in
+order. At most one fragment may set `selected=true`; it starts in native
+Select mode so typing replaces only that fragment. Its active cursor defaults
+to the start; set `cursor="end"` on that selected fragment to use its other
+end (`cursor="start"` is also accepted). Enter without editing confirms the
+entire initial value. Esc leaves Select for Normal; Ctrl-C cancels. A selected
+empty fragment starts in Insert at that boundary instead.
+
+Without a selected fragment, insert a zero-width `{cursor=true}` marker to
+place the cursor at any fragment boundary:
+
+>lua
+    default = { "src/", { cursor = true }, "name.lua" }
+<
+
+Typing X here produces "src/Xname.lua". Split a string wherever the cursor
+should start; no byte or character offsets are needed. At most one marker is
+allowed, and it cannot accompany a selected fragment (even an empty one).
+Without a selection or marker, Insert starts at the end of the joined text.
+An empty list produces an empty input. Text fragments may contain newlines,
+Unicode or empty strings; neither prefixes nor suffixes are read-only.
+
+The callback receives the complete edited string, including all fragments and
+newlines, or nil on cancellation. Caller-owned fragment tables are not changed.
+Invalid fragments, multiple selections, multiple markers, or a combination of
+a selection and marker raise an error before changing an existing input.
+Fragment lists require `vim_mode=true`; native command-line input continues
+to accept string defaults only.
 
 `highlight` receives the full value (including newlines) and returns sorted
 `{start_byte, end_byte, "Group"}` spans, using zero-based byte offsets and

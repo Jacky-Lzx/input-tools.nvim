@@ -52,6 +52,7 @@ function M.input(opts, on_confirm, config)
   if opts.vim_mode then
     return require("input-tools.modal").open(opts, on_confirm, config)
   end
+  assert(type(opts.default) ~= "table", "composed defaults require vim_mode=true")
   local native = { cancelreturn = vim.NIL }
   for _, key in ipairs({ "prompt", "default", "completion", "highlight" }) do
     if opts[key] ~= nil then

@@ -27,7 +27,7 @@ local handle = api.input({
   position = "cursor",
   width = 32,
   vim_mode = true,
-  default = "foo",
+  default = { "src/", { text = "foo", selected = true, cursor = "end" }, ".lua" },
   completion = "file",
   highlight = function(text)
     return #text > 0 and { { 0, #text, "String" } } or {}
@@ -41,6 +41,7 @@ end)
 if handle then
   handle.cancel()
 end
+api.input({ vim_mode = true, default = { "src/", { cursor = true }, "foo.lua" } }, function() end)
 api.disable()
 api.enable()
 api.toggle()

@@ -41,14 +41,22 @@
 ---@class input_tools.InputHandle
 ---@field cancel fun() Cancel a pending Vim-mode input (idempotent).
 
+---@class input_tools.TextFragment
+---@field text string Editable initial text.
+---@field selected? boolean Select this fragment; at most one per default.
+---@field cursor? 'start'|'end' Active end of a selected fragment; defaults to start.
+
+---@class input_tools.CursorFragment
+---@field cursor true Insert cursor at this boundary; cannot accompany a selected fragment.
+
 ---@class input_tools.InputOptions
----@field vim_mode? boolean Use a real editable buffer with Normal/Insert modes; defaults to false.
+---@field vim_mode? boolean Use a real editable buffer with native editing and selection; defaults to false.
 ---@field width? number Per-call content width in cells or a fraction in (0,1], bounded by the profile and screen.
 ---@field position? 'editor'|'cursor' Use the configured editor layout (default), or anchor near the caller's buffer cursor.
 ---@field title? string|false Per-call upper border title; false suppresses the profile title.
 ---@field title_pos? 'left'|'center'|'right' Per-call alignment; defaults to the input profile's title_pos.
 ---@field prompt? string Inline input prompt; omit for a title-only input.
----@field default? string Initial value.
+---@field default? string|(string|input_tools.TextFragment|input_tools.CursorFragment)[] Initial value; fragment lists require vim_mode=true.
 ---@field completion? string Native input() completion specification; Vim mode uses completefunc/getcompletion.
 ---@field highlight? string|fun(text: string): [integer, integer, string][] Highlight callback/name returning sorted byte spans {start, exclusive_end, group}.
 ---@field scope? string Accepted for vim.ui.input provider compatibility; layout follows profiles.input.

@@ -131,6 +131,7 @@ complete_close = function(a, value)
     return
   end
   a.closed = true
+  require("input-tools.content").restore(a.initial)
   if a.editing then
     a.editing.detach(a.buf)
   end
@@ -206,6 +207,13 @@ finish = function(a, value)
     })
     vim.cmd.stopinsert()
   else
+    if a.win and api.nvim_get_current_win() == a.win and mode:match("^[sSvV\019\022]") then
+      -- Clear the selection while its scratch buffer still owns both ends.
+      vim.cmd.normal({
+        args = { api.nvim_replace_termcodes("<Esc>", true, false, true) },
+        bang = true,
+      })
+    end
     if a.entering_insert then
       vim.cmd.stopinsert()
     end
@@ -232,13 +240,7 @@ open_window = function(a)
     vim.bo[a.buf].swapfile, vim.bo[a.buf].undofile = false, false
     vim.bo[a.buf].filetype = "input-tools-input"
     vim.b[a.buf].completion = false -- Blink respects this buffer-local opt-out.
-    api.nvim_buf_set_lines(
-      a.buf,
-      0,
-      -1,
-      false,
-      vim.split(opts.default or "", "\n", { plain = true })
-    )
+    api.nvim_buf_set_lines(a.buf, 0, -1, false, a.initial.lines)
     vim.bo[a.buf].modified = false
     if opts.completion or opts.highlight then
       a.editing = require("input-tools.buffer")
@@ -286,24 +288,24 @@ open_window = function(a)
     end
     local function bind_confirm()
       vim.keymap.set(
-        { "n", "i" },
+        { "n", "i", "s" },
         "<CR>",
         confirm,
         { buffer = a.buf, silent = true, desc = "Confirm input or accept completion" }
       )
     end
     bind_confirm()
-    vim.keymap.set({ "n", "i" }, "<C-c>", function()
+    vim.keymap.set({ "n", "i", "s" }, "<C-c>", function()
       later(nil)
     end, { buffer = a.buf, silent = true, desc = "Cancel input" })
     vim.keymap.set("n", "<Esc>", function()
       later(nil)
     end, { buffer = a.buf, silent = true, desc = "Cancel input" })
     vim.keymap.set(
-      "i",
+      { "i", "s" },
       "<Esc>",
       "<Esc>",
-      { buffer = a.buf, silent = true, desc = "Leave input Insert mode" }
+      { buffer = a.buf, silent = true, desc = "Leave input Insert/Select mode" }
     )
     a.group = api.nvim_create_augroup("InputToolsModal", { clear = true })
     api.nvim_create_autocmd("InsertEnter", {
@@ -325,6 +327,10 @@ open_window = function(a)
         group = a.group,
         buffer = a.buf,
         callback = function()
+          local mode = api.nvim_get_mode().mode
+          if a.initial_started and not mode:match("^[sSvV\019\022]") then
+            require("input-tools.content").restore(a.initial)
+          end
           if api.nvim_get_current_win() == a.win and api.nvim_get_mode().mode:sub(1, 1) == "i" then
             a.entering_insert = false
           end
@@ -371,10 +377,8 @@ open_window = function(a)
       end,
     })
     refresh(a)
-    local lines = api.nvim_buf_get_lines(a.buf, 0, -1, false)
-    api.nvim_win_set_cursor(a.win, { #lines, #lines[#lines] })
-    a.entering_insert = api.nvim_get_mode().mode:sub(1, 1) ~= "i"
-    vim.cmd("startinsert!")
+    a.entering_insert = require("input-tools.content").start(a.initial, a.win)
+    a.initial_started = true
   end)
   if not ok then
     finish(a, nil)
@@ -388,13 +392,14 @@ function M.open(opts, callback, config)
     opts.highlight == nil or type(opts.highlight) == "string" or type(opts.highlight) == "function",
     "highlight must be a callback or function name"
   )
-  assert(opts.default == nil or type(opts.default) == "string", "default must be a string")
   assert(opts.prompt == nil or type(opts.prompt) == "string", "prompt must be a string")
+  local initial = require("input-tools.content").resolve(opts.default)
   if waiting then
     finish(waiting, nil)
   end
   local a = {
     opts = vim.deepcopy(opts),
+    initial = initial,
     callback = callback,
     config = config or require("input-tools.config").resolve(),
     source = active and active.source or require("input-tools.position").capture(),
