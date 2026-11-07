@@ -77,7 +77,7 @@ local function update(a)
   if a.winblend ~= w.winblend then
     vim.wo[a.win].winblend, a.winblend = w.winblend, w.winblend
   end
-  if a.opts.validate or a.opts.on_change then
+  if a.opts.validate or a.opts.on_change or a.opts.hints then
     require("input-tools.feedback").render(a, box)
   end
   a.signature = signature(a)
@@ -433,6 +433,7 @@ function M.open(opts, callback, config)
   )
   assert(opts.prompt == nil or type(opts.prompt) == "string", "prompt must be a string")
   assert(opts.validate == nil or type(opts.validate) == "function", "validate must be a function")
+  assert(opts.hints == nil or type(opts.hints) == "boolean", "hints must be a boolean")
   assert(
     opts.on_change == nil or type(opts.on_change) == "function",
     "on_change must be a function"

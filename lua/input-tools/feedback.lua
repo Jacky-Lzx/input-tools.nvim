@@ -30,7 +30,14 @@ end
 
 function M.render(a, box)
   local error = a.validation_error or a.change_error
-  local text = error or a.change_pending and "Checking…" or a.change_status or ""
+  local hint = ""
+  if a.opts.hints then
+    local mode = api.nvim_get_mode().mode:sub(1, 1)
+    hint = mode == "s" and "SELECT · Type: replace · Enter: confirm · Esc: Normal"
+      or mode == "i" and "INSERT · Enter: confirm · Esc: Normal"
+      or "NORMAL · i: edit · Enter: confirm · Esc: cancel"
+  end
+  local text = error or a.change_pending and "Checking…" or a.change_status or hint
   local group = error and "InputToolsError" or "InputToolsHint"
   text = clip(text, math.max(1, box.width - 2))
   local border = a.style.border ~= "none" and a.style.border ~= ""

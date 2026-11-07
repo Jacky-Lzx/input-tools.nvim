@@ -480,6 +480,18 @@
         "tests/changes_ui.py"
       ],
       "timeout": 60
+    },
+    {
+      "name": "hints_ui",
+      "suite": "ui",
+      "command": [
+        "{python}",
+        "tests/hints_ui.py"
+      ],
+      "files": [
+        "tests/hints_ui.py"
+      ],
+      "timeout": 60
     }
   ],
   "support": {

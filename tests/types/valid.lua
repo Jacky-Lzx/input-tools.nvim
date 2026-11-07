@@ -33,6 +33,7 @@ local handle = api.input({
     return text ~= "" or "Name required"
   end,
   change_delay = 20,
+  hints = true,
   on_change = function(text, ctx)
     ctx.set_status(text)
     ctx.set_error(nil)

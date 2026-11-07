@@ -601,6 +601,14 @@ late results cannot change newer inputs. An on_change error is shown inline
 and prevents submission until a later draft succeeds or the user cancels.
 Input-tools does not apply drafts to source buffers or execute file operations.
 
+MODE HINTS                               *input-tools-hints*
+
+`hints=true` optionally displays a compact footer describing Select, Insert or
+Normal editing and the relevant confirm/cancel keys. It defaults to false.
+Validation errors, pending checks and on_change previews take precedence; hints
+return when that feedback is cleared. The feedback area adapts to screen width
+and never changes the editable value. Borderless inputs use an adjacent line.
+
 `highlight` receives the full value (including newlines) and returns sorted
 `{start_byte, end_byte, "Group"}` spans, using zero-based byte offsets and
 exclusive ends like native `input()`. Spans may cross lines but must respect

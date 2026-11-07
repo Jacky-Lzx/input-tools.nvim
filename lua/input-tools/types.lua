@@ -68,6 +68,7 @@
 ---@field validate? fun(text: string): boolean|string Vim mode: true accepts; false or an error string keeps the input open.
 ---@field on_change? fun(text: string, context: input_tools.ChangeContext): function? Vim mode: initial and changed drafts; optionally return a cancellation function.
 ---@field change_delay? integer Debounce on_change in milliseconds; defaults to 0. Confirmation flushes the latest draft.
+---@field hints? boolean Show mode-aware editing hints when no error or preview is present; defaults to false. Vim mode only.
 ---@field scope? string Accepted for vim.ui.input provider compatibility; layout follows profiles.input.
 
 ---@class input_tools.ScreenPosition

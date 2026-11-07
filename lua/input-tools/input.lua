@@ -54,6 +54,7 @@ function M.input(opts, on_confirm, config)
   end
   assert(type(opts.default) ~= "table", "composed defaults require vim_mode=true")
   assert(opts.validate == nil, "validate requires vim_mode=true")
+  assert(opts.hints == nil or opts.hints == false, "hints requires vim_mode=true")
   assert(
     opts.on_change == nil and opts.change_delay == nil,
     "on_change/change_delay require vim_mode=true"
