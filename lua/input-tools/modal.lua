@@ -1,7 +1,7 @@
 -- A real scratch-buffer input for native Normal/Insert editing.
 local M = {}
 local api = vim.api
-local active, waiting
+local active, waiting, delivering
 local ns = api.nvim_create_namespace("input-tools.modal")
 local refresh, finish, open_window, complete_close
 
@@ -121,9 +121,19 @@ function M.refresh()
 end
 
 local function dispatch(a, value)
-  vim.defer_fn(function()
-    a.callback(value)
-  end, 10)
+  if a.delivered then
+    return
+  end
+  a.delivered = true
+  local previous = delivering
+  delivering = true
+  local ok, err = pcall(a.callback, value)
+  delivering = previous
+  if not ok then
+    vim.schedule(function()
+      vim.notify("input-tools callback: " .. tostring(err), vim.log.levels.ERROR)
+    end)
+  end
 end
 
 complete_close = function(a, value)
@@ -181,7 +191,9 @@ finish = function(a, value)
     if waiting == a then
       waiting = nil
     end
-    dispatch(a, value)
+    vim.schedule(function()
+      dispatch(a, value)
+    end)
     return
   end
   a.closing = true
@@ -200,9 +212,7 @@ finish = function(a, value)
       once = true,
       callback = function()
         pcall(api.nvim_del_augroup_by_id, returned)
-        vim.defer_fn(function()
-          complete_close(a, value)
-        end, 10)
+        complete_close(a, value)
       end,
     })
     vim.cmd.stopinsert()
@@ -266,11 +276,9 @@ open_window = function(a)
       })
     end
     local function later(value)
-      vim.schedule(function()
-        if active == a then
-          finish(a, value)
-        end
-      end)
+      if active == a then
+        finish(a, value)
+      end
     end
     local function confirm()
       local blink = package.loaded["blink.cmp"]
@@ -403,12 +411,14 @@ function M.open(opts, callback, config)
     callback = callback,
     config = config or require("input-tools.config").resolve(),
     source = active and active.source or require("input-tools.position").capture(),
-    queued = active ~= nil,
+    queued = active ~= nil or delivering == true,
   }
   a.style = require("input-tools.layout").style(a.config, "input", a.opts)
-  if active then
+  if active or delivering then
     waiting = a
-    finish(active, nil)
+    if active then
+      finish(active, nil)
+    end
   else
     open_window(a)
   end

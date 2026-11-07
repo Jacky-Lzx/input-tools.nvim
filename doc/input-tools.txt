@@ -192,7 +192,7 @@ input(opts?, callback)   General input API for any consumer. Accepts vim_mode/
                              visible
                          completion menu consumes Enter to accept its item
                              first.
-                         Focus is restored before the scheduled callback. Only
+                         Focus is restored before the callback. Only
                          buffer-local mappings are installed. Accepted empty
                          text is ""; cancellation is nil. Window close/leave,
                          teardown/disable or a newer Vim input also cancel
@@ -500,9 +500,16 @@ it accepts that item first). `Ctrl-C` cancels from any of these modes; `Esc`
 in Normal also cancels. Closing the input, leaving its window, calling
 `teardown()`/`disable()`, or opening a newer Vim input cancels it exactly
 once. Only input-buffer mappings are installed. The source window regains
-focus before the scheduled callback runs; accepted empty text is `""`,
+focus before the callback runs; accepted empty text is `""`,
 cancellation is `nil`. If the user leaves for another window, that chosen
 window keeps focus.
+
+The callback is delivered exactly once in Normal mode, after the input closes
+and before pending source-window keys continue. An input opened from that
+callback is queued for the next safe event-loop turn so the preceding Insert
+exit cannot change its mode. Callback errors are reported without blocking
+cleanup or a queued input. Cancellation of a request that never opened is
+delivered on the event loop without changing focus.
 
 Vim-mode calls return an optional handle with an idempotent `cancel()` method;
 native command-line calls return `nil`. `get_window()` and `get_layout()`

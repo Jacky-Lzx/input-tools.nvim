@@ -444,6 +444,18 @@
         "path:{root}/../motion-tools.nvim/lua"
       ],
       "timeout": 90
+    },
+    {
+      "name": "lifecycle_ui",
+      "suite": "ui",
+      "command": [
+        "{python}",
+        "tests/lifecycle_ui.py"
+      ],
+      "files": [
+        "tests/lifecycle_ui.py"
+      ],
+      "timeout": 60
     }
   ],
   "support": {
