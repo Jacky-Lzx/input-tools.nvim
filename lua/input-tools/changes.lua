@@ -2,13 +2,19 @@
 local M = {}
 local api = vim.api
 
+local function report(err)
+  vim.schedule(function()
+    vim.notify("input-tools change cancellation: " .. tostring(err), vim.log.levels.WARN)
+  end)
+end
+
 local function cancel(a)
   local fn = a.change_cancel
   a.change_cancel = nil
   if fn then
     local ok, err = pcall(fn)
     if not ok then
-      vim.notify("input-tools change cancellation: " .. tostring(err), vim.log.levels.WARN)
+      report(err)
     end
   end
 end
@@ -101,7 +107,7 @@ function M.start(a, refresh)
       if previous then
         local ok, err = pcall(previous)
         if not ok then
-          vim.notify("input-tools change cancellation: " .. tostring(err), vim.log.levels.WARN)
+          report(err)
         end
       end
       if a.closed or a.closing or a.change_generation ~= generation then

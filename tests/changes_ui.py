@@ -67,6 +67,11 @@ def main():
         wait("reentrant_cancelled and vim.api.nvim_get_current_line()=='replacement' and vim.fn.mode()=='i'")
         keys('<C-c>')
         wait('not input.get_window()')
+        lua("vim.notify=function(message) assert(vim.bo.filetype~='input-tools-input');cancel_notice=message end; "
+            "input.input({vim_mode=true,on_change=function() cancel_ready=true;return function() error('cancel failed') end end},function() cancel_done=true end)")
+        wait("cancel_ready and vim.fn.mode()=='i'")
+        keys('<C-c>')
+        wait('cancel_done and cancel_notice~=nil and not input.get_window()')
         print('change UI: revisions, async errors/pending, cancellation, stale guards, debounce flush and reentrancy passed')
     finally:
         signal.alarm(0)
