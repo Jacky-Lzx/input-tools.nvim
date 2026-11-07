@@ -158,6 +158,19 @@ local function dispatch(a, value)
   end
 end
 
+local function advance()
+  local next_input = waiting
+  if next_input and not active then
+    vim.schedule(function()
+      if waiting == next_input and not active and not next_input.closed then
+        waiting = nil
+        next_input.queued = false
+        open_window(next_input)
+      end
+    end)
+  end
+end
+
 complete_close = function(a, value)
   if a.closed then
     return
@@ -197,16 +210,7 @@ complete_close = function(a, value)
   end
   require("input-tools.events").set(nil)
   dispatch(a, value)
-  local next_input = waiting
-  if next_input then
-    vim.schedule(function()
-      if waiting == next_input and not active and not next_input.closed then
-        waiting = nil
-        next_input.queued = false
-        open_window(next_input)
-      end
-    end)
-  end
+  advance()
 end
 
 finish = function(a, value)
@@ -220,6 +224,7 @@ finish = function(a, value)
     end
     vim.schedule(function()
       dispatch(a, value)
+      advance()
     end)
     return
   end

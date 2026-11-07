@@ -48,6 +48,12 @@ def main():
         wait("count==1 and vim.api.nvim_get_current_line()=='second' and vim.fn.mode()=='i'")
         keys('<C-c>')
         wait('count==2 and not input.get_window()')
+        lua("input.input({vim_mode=true,default='queue-root'},function() local q=input.input({vim_mode=true,default='never-opened'},function(v) assert(v==nil);input.input({vim_mode=true,default='after-cancel'},function() end) end);q.cancel() end)")
+        wait("vim.fn.mode()=='i'")
+        keys('<CR>')
+        wait("input.get_window()~=nil and vim.api.nvim_get_current_line()=='after-cancel' and vim.fn.mode()=='i'")
+        keys('<C-c>')
+        wait('not input.get_window()')
         assert lua('return vim.deep_equal(vim.api.nvim_buf_get_lines(0,0,-1,false),original)')
         print('lifecycle UI: callbacks precede source keys, restore mode/cursor, and support reentrant input')
     finally:
