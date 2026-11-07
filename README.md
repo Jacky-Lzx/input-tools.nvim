@@ -56,6 +56,12 @@ The selected fragment starts with the cursor at its beginning. Use
 `cursor = "end"` on that fragment for the other end, or a `{ cursor = true }`
 marker in an unselected default to position the insertion cursor.
 
+Vim inputs also accept `validate` for in-place correction, `on_change` for
+revision-scoped previews, `hints = true` for mode-aware keys, and a `history`
+key for isolated session history. Opt into `multiline = true` to use Enter for
+newlines and Ctrl-S to confirm. See the reference for async feedback and
+cancellation contracts; these options do not replace `vim.ui.input`.
+
 ## Documentation
 
 - [Complete reference](doc/input-tools.txt) — `:help input-tools`.

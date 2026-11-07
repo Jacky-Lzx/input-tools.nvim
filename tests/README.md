@@ -13,7 +13,7 @@ sh tests/run.sh --keep              # Keep successful runs as well as failures
 sh tests/run.sh --output /tmp/new-test-run # New, retained artifact directory
 ```
 
-Available suites: `compatibility`, `format`, `ui`, `unit`. Default suites: `unit`, `ui`, `format`.
+Available suites: `compatibility`, `format`, `integration`, `ui`, `unit`. Default suites: `unit`, `ui`, `format`.
 Select a suite explicitly, or use a comma-separated list. `all` includes offline
 and cross-plugin suites, including parser suites; it excludes `acceptance*`,
 `compatibility` and benchmarks. Nonselected suites are printed, not silently
@@ -72,9 +72,11 @@ checker is maintained with the shared runner in plugin-tools.nvim.
 
 ## Consumer integrations
 
-`python3 tests/run.py integration` drives six optional sibling consumers through
+`python3 tests/run.py integration` drives seven optional sibling consumers through
 the real input UI: file/note rename, image naming, LSP rename, TeX names and
-alignment delimiters. Required sibling paths are declared per case. The TeX
-case additionally needs `TEX_TOOLS_TEST_PARSER=/absolute/path/latex.so`.
+alignment delimiters, and multiline DAP expressions. Required sibling paths are
+declared per case. The TeX case additionally needs
+`TEX_TOOLS_TEST_PARSER=/absolute/path/latex.so`.
+The DAP case needs `DAP_TOOLS_DAP_PATH=/absolute/path/to/nvim-dap`.
 These checks use existing local checkouts and do not download fixtures. Select
-one consumer with `--filter consumer-file` (or obsidian/image/lsp/tex/editing).
+one consumer with `--filter consumer-file` (or obsidian/image/lsp/tex/editing/dap).

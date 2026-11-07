@@ -523,6 +523,24 @@
         "tests/history_ui.py"
       ],
       "timeout": 60
+    },
+    {
+      "name": "consumer-dap",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "dap"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../dap-tools.nvim/lua",
+        "env:DAP_TOOLS_DAP_PATH",
+        "path:$DAP_TOOLS_DAP_PATH/lua/dap.lua"
+      ],
+      "timeout": 90
     }
   ],
   "support": {
