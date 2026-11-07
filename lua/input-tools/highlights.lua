@@ -22,6 +22,7 @@ function M.setup(reset)
     Menu = "Pmenu",
     Selection = "PmenuSel",
     Status = "ModeMsg",
+    Error = "DiagnosticError",
     Title = "FloatTitle",
     Scrollbar = "PmenuSbar",
     Thumb = "PmenuThumb",

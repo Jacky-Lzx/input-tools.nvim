@@ -456,6 +456,18 @@
         "tests/lifecycle_ui.py"
       ],
       "timeout": 60
+    },
+    {
+      "name": "validation_ui",
+      "suite": "ui",
+      "command": [
+        "{python}",
+        "tests/validation_ui.py"
+      ],
+      "files": [
+        "tests/validation_ui.py"
+      ],
+      "timeout": 60
     }
   ],
   "support": {

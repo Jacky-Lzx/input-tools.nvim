@@ -5,6 +5,25 @@ local active, waiting, delivering
 local ns = api.nvim_create_namespace("input-tools.modal")
 local refresh, finish, open_window, complete_close
 
+local function value(a)
+  return table.concat(api.nvim_buf_get_lines(a.buf, 0, -1, false), "\n")
+end
+
+local function validate(a, text, force)
+  if not a.opts.validate then
+    return true
+  end
+  if force or a.validated_text ~= text then
+    a.validated_text = text
+    local ok, result = pcall(a.opts.validate, text)
+    a.validation_error = not ok and ("Validation failed: " .. tostring(result))
+      or result ~= true and (type(result) == "string" and result ~= "" and result or "Invalid value")
+      or nil
+    refresh(a)
+  end
+  return a.validation_error == nil
+end
+
 function M.get_window()
   if
     active
@@ -57,6 +76,9 @@ local function update(a)
   end
   if a.winblend ~= w.winblend then
     vim.wo[a.win].winblend, a.winblend = w.winblend, w.winblend
+  end
+  if a.opts.validate then
+    require("input-tools.feedback").render(a, box)
   end
   a.signature = signature(a)
   -- Run only from scheduled work, never inside the decoration provider.
@@ -142,6 +164,7 @@ complete_close = function(a, value)
   end
   a.closed = true
   require("input-tools.content").restore(a.initial)
+  require("input-tools.feedback").close(a)
   if a.editing then
     a.editing.detach(a.buf)
   end
@@ -291,7 +314,10 @@ open_window = function(a)
       if vim.fn.pumvisible() == 1 then
         api.nvim_feedkeys(api.nvim_replace_termcodes("<C-y>", true, false, true), "n", false)
       else
-        later(table.concat(api.nvim_buf_get_lines(a.buf, 0, -1, false), "\n"))
+        local text = value(a)
+        if validate(a, text, true) then
+          later(text)
+        end
       end
     end
     local function bind_confirm()
@@ -339,6 +365,7 @@ open_window = function(a)
           if a.initial_started and not mode:match("^[sSvV\019\022]") then
             require("input-tools.content").restore(a.initial)
           end
+          validate(a, value(a))
           if api.nvim_get_current_win() == a.win and api.nvim_get_mode().mode:sub(1, 1) == "i" then
             a.entering_insert = false
           end
@@ -387,6 +414,7 @@ open_window = function(a)
     refresh(a)
     a.entering_insert = require("input-tools.content").start(a.initial, a.win)
     a.initial_started = true
+    validate(a, value(a))
   end)
   if not ok then
     finish(a, nil)
@@ -401,6 +429,7 @@ function M.open(opts, callback, config)
     "highlight must be a callback or function name"
   )
   assert(opts.prompt == nil or type(opts.prompt) == "string", "prompt must be a string")
+  assert(opts.validate == nil or type(opts.validate) == "function", "validate must be a function")
   local initial = require("input-tools.content").resolve(opts.default)
   if waiting then
     finish(waiting, nil)

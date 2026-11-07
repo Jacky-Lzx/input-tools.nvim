@@ -29,6 +29,9 @@ local handle = api.input({
   vim_mode = true,
   default = { "src/", { text = "foo", selected = true, cursor = "end" }, ".lua" },
   completion = "file",
+  validate = function(text)
+    return text ~= "" or "Name required"
+  end,
   highlight = function(text)
     return #text > 0 and { { 0, #text, "String" } } or {}
   end,

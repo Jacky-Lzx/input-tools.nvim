@@ -59,6 +59,7 @@
 ---@field default? string|(string|input_tools.TextFragment|input_tools.CursorFragment)[] Initial value; fragment lists require vim_mode=true.
 ---@field completion? string Native input() completion specification; Vim mode uses completefunc/getcompletion.
 ---@field highlight? string|fun(text: string): [integer, integer, string][] Highlight callback/name returning sorted byte spans {start, exclusive_end, group}.
+---@field validate? fun(text: string): boolean|string Vim mode: true accepts; false or an error string keeps the input open.
 ---@field scope? string Accepted for vim.ui.input provider compatibility; layout follows profiles.input.
 
 ---@class input_tools.ScreenPosition

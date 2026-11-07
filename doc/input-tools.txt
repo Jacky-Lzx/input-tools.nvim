@@ -569,6 +569,18 @@ a selection and marker raise an error before changing an existing input.
 Fragment lists require `vim_mode=true`; native command-line input continues
 to accept string defaults only.
 
+VALIDATION                               *input-tools-validation*
+
+Vim-mode calls may supply `validate=function(value) ... end`. Return true for
+a valid draft, an error string for a specific problem, or false for "Invalid
+value". Validation runs on the initial value, after text changes, and again on
+confirmation even when text has not changed. Invalid drafts stay open with
+their text/cursor intact. Errors appear in the border footer, or an adjacent
+nonfocusable feedback line for borderless inputs; feedback is never included
+in the returned text. A validator error is displayed and prevents submission.
+Ctrl-C and Normal-mode Esc still cancel. Validators must be read-only; callers
+must recheck filesystem or source state when actually applying an operation.
+
 `highlight` receives the full value (including newlines) and returns sorted
 `{start_byte, end_byte, "Group"}` spans, using zero-based byte offsets and
 exclusive ends like native `input()`. Spans may cross lines but must respect

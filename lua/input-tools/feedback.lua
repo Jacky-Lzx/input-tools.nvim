@@ -1,0 +1,78 @@
+-- Input feedback lives outside the editable text and never enters its result.
+local M = {}
+local api = vim.api
+
+local function clip(text, width)
+  text = text:gsub("[\r\n]", " ")
+  if vim.fn.strdisplaywidth(text) <= width then
+    return text
+  end
+  local chars = vim.fn.strchars(text)
+  while chars > 0 do
+    local part = vim.fn.strcharpart(text, 0, chars)
+    if vim.fn.strdisplaywidth(part) < width then
+      return part .. "…"
+    end
+    chars = chars - 1
+  end
+  return width > 0 and "…" or ""
+end
+
+function M.close(a)
+  if a.feedback_win and api.nvim_win_is_valid(a.feedback_win) then
+    api.nvim_win_close(a.feedback_win, true)
+  end
+  if a.feedback_buf and api.nvim_buf_is_valid(a.feedback_buf) then
+    api.nvim_buf_delete(a.feedback_buf, { force = true })
+  end
+  a.feedback_win, a.feedback_buf = nil, nil
+end
+
+function M.render(a, box)
+  local text, group = a.validation_error or "", "InputToolsError"
+  text = clip(text, math.max(1, box.width - 2))
+  local border = a.style.border ~= "none" and a.style.border ~= ""
+  if border then
+    M.close(a)
+    if a.feedback_text ~= text then
+      api.nvim_win_set_config(a.win, {
+        footer = text == "" and "" or { { text, group } },
+        footer_pos = "left",
+      })
+    end
+  elseif text ~= "" then
+    local rows = vim.o.lines - vim.o.cmdheight
+    local row = box.row + box.height
+    if row >= rows then
+      row = math.max(0, box.row - 1)
+    end
+    local config = {
+      relative = "editor",
+      row = row,
+      col = box.col,
+      width = box.width,
+      height = 1,
+      style = "minimal",
+      border = "",
+      focusable = false,
+      zindex = box.zindex + 1,
+      noautocmd = true,
+    }
+    if not a.feedback_buf then
+      a.feedback_buf = api.nvim_create_buf(false, true)
+      vim.bo[a.feedback_buf].bufhidden = "wipe"
+    end
+    if not a.feedback_win or not api.nvim_win_is_valid(a.feedback_win) then
+      a.feedback_win = api.nvim_open_win(a.feedback_buf, false, config)
+    else
+      api.nvim_win_set_config(a.feedback_win, config)
+    end
+    api.nvim_buf_set_lines(a.feedback_buf, 0, -1, false, { text })
+    vim.wo[a.feedback_win].winhighlight = "Normal:" .. group
+  else
+    M.close(a)
+  end
+  a.feedback_text = text
+end
+
+return M
