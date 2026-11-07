@@ -342,6 +342,108 @@
         "path:$INPUT_TOOLS_BLINK_ROOT/lua/blink/cmp/init.lua"
       ],
       "timeout": 120
+    },
+    {
+      "name": "consumer-file",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "file"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../file-tools.nvim/lua"
+      ],
+      "timeout": 90
+    },
+    {
+      "name": "consumer-obsidian",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "obsidian"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../obsidian-tools.nvim/lua",
+        "path:{root}/../markdown-tools.nvim/lua"
+      ],
+      "timeout": 90
+    },
+    {
+      "name": "consumer-image",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "image"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../image-tools.nvim/lua"
+      ],
+      "timeout": 90
+    },
+    {
+      "name": "consumer-lsp",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "lsp"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../lsp-tools.nvim/lua",
+        "path:{root}/../selection-tools.nvim/lua",
+        "path:{root}/../git-tools.nvim/lua"
+      ],
+      "timeout": 90
+    },
+    {
+      "name": "consumer-tex",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "tex"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../tex-tools.nvim/lua",
+        "env:TEX_TOOLS_TEST_PARSER",
+        "path:$TEX_TOOLS_TEST_PARSER"
+      ],
+      "timeout": 90
+    },
+    {
+      "name": "consumer-editing",
+      "suite": "integration",
+      "command": [
+        "{python}",
+        "tests/consumer_ui.py",
+        "editing"
+      ],
+      "files": [
+        "tests/consumer_ui.py"
+      ],
+      "requires": [
+        "path:{root}/../editing-tools.nvim/lua",
+        "path:{root}/../motion-tools.nvim/lua"
+      ],
+      "timeout": 90
     }
   ],
   "support": {

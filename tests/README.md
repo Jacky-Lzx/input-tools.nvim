@@ -69,3 +69,12 @@ run `python3 scripts/sync-test-runner.py --check` there to detect drift, or use
 README Lua syntax, help entry points and isolated native setup. It does not
 download dependencies or write generated tags into the checkout. The canonical
 checker is maintained with the shared runner in plugin-tools.nvim.
+
+## Consumer integrations
+
+`python3 tests/run.py integration` drives six optional sibling consumers through
+the real input UI: file/note rename, image naming, LSP rename, TeX names and
+alignment delimiters. Required sibling paths are declared per case. The TeX
+case additionally needs `TEX_TOOLS_TEST_PARSER=/absolute/path/latex.so`.
+These checks use existing local checkouts and do not download fixtures. Select
+one consumer with `--filter consumer-file` (or obsidian/image/lsp/tex/editing).
