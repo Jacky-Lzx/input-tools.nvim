@@ -581,6 +581,26 @@ in the returned text. A validator error is displayed and prevents submission.
 Ctrl-C and Normal-mode Esc still cancel. Validators must be read-only; callers
 must recheck filesystem or source state when actually applying an operation.
 
+DRAFT NOTIFICATIONS                      *input-tools-on-change*
+
+Vim-mode `on_change(value, context)` receives the initial draft and subsequent
+content changes. Cursor movement does not call it. `change_delay` optionally
+debounces delivery in milliseconds (default 0); confirmation flushes the latest
+draft before deciding whether to accept it. A handler may return a cancellation
+function, called once when superseded or closed. Handlers run outside textlock.
+
+The context belongs to one draft revision:
+  is_current()        Whether the draft is still active.
+  set_status(text?)   Show informational preview text; nil clears it.
+  set_error(text?)    Show an error and block confirmation; nil clears it.
+  set_pending(bool)   Block confirmation while asynchronous checks run.
+
+Set pending before starting async work, then publish its error/status and clear
+pending when done. Feedback methods return false for a superseded/closed draft;
+late results cannot change newer inputs. An on_change error is shown inline
+and prevents submission until a later draft succeeds or the user cancels.
+Input-tools does not apply drafts to source buffers or execute file operations.
+
 `highlight` receives the full value (including newlines) and returns sorted
 `{start_byte, end_byte, "Group"}` spans, using zero-based byte offsets and
 exclusive ends like native `input()`. Spans may cross lines but must respect

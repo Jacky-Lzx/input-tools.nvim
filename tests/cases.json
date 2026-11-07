@@ -468,6 +468,18 @@
         "tests/validation_ui.py"
       ],
       "timeout": 60
+    },
+    {
+      "name": "changes_ui",
+      "suite": "ui",
+      "command": [
+        "{python}",
+        "tests/changes_ui.py"
+      ],
+      "files": [
+        "tests/changes_ui.py"
+      ],
+      "timeout": 60
     }
   ],
   "support": {

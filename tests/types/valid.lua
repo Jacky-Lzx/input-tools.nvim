@@ -32,6 +32,15 @@ local handle = api.input({
   validate = function(text)
     return text ~= "" or "Name required"
   end,
+  change_delay = 20,
+  on_change = function(text, ctx)
+    ctx.set_status(text)
+    ctx.set_error(nil)
+    ctx.set_pending(false)
+    return function()
+      assert(not ctx.is_current())
+    end
+  end,
   highlight = function(text)
     return #text > 0 and { { 0, #text, "String" } } or {}
   end,

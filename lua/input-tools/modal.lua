@@ -77,7 +77,7 @@ local function update(a)
   if a.winblend ~= w.winblend then
     vim.wo[a.win].winblend, a.winblend = w.winblend, w.winblend
   end
-  if a.opts.validate then
+  if a.opts.validate or a.opts.on_change then
     require("input-tools.feedback").render(a, box)
   end
   a.signature = signature(a)
@@ -163,6 +163,7 @@ complete_close = function(a, value)
     return
   end
   a.closed = true
+  require("input-tools.changes").stop(a)
   require("input-tools.content").restore(a.initial)
   require("input-tools.feedback").close(a)
   if a.editing then
@@ -315,7 +316,8 @@ open_window = function(a)
         api.nvim_feedkeys(api.nvim_replace_termcodes("<C-y>", true, false, true), "n", false)
       else
         local text = value(a)
-        if validate(a, text, true) then
+        require("input-tools.changes").flush(a)
+        if validate(a, text, true) and not a.change_error and not a.change_pending then
           later(text)
         end
       end
@@ -415,6 +417,7 @@ open_window = function(a)
     a.entering_insert = require("input-tools.content").start(a.initial, a.win)
     a.initial_started = true
     validate(a, value(a))
+    require("input-tools.changes").start(a, refresh)
   end)
   if not ok then
     finish(a, nil)
@@ -430,6 +433,18 @@ function M.open(opts, callback, config)
   )
   assert(opts.prompt == nil or type(opts.prompt) == "string", "prompt must be a string")
   assert(opts.validate == nil or type(opts.validate) == "function", "validate must be a function")
+  assert(
+    opts.on_change == nil or type(opts.on_change) == "function",
+    "on_change must be a function"
+  )
+  assert(
+    opts.change_delay == nil
+      or type(opts.change_delay) == "number"
+        and opts.change_delay >= 0
+        and opts.change_delay < math.huge
+        and opts.change_delay == math.floor(opts.change_delay),
+    "change_delay must be a nonnegative integer"
+  )
   local initial = require("input-tools.content").resolve(opts.default)
   if waiting then
     finish(waiting, nil)

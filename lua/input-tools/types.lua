@@ -49,6 +49,12 @@
 ---@class input_tools.CursorFragment
 ---@field cursor true Insert cursor at this boundary; cannot accompany a selected fragment.
 
+---@class input_tools.ChangeContext
+---@field is_current fun(): boolean Whether this draft is still active.
+---@field set_error fun(message?: string): boolean Publish an error and block confirmation; nil clears it.
+---@field set_status fun(message?: string): boolean Publish an informational preview; nil clears it.
+---@field set_pending fun(pending: boolean): boolean Block confirmation during an asynchronous check.
+
 ---@class input_tools.InputOptions
 ---@field vim_mode? boolean Use a real editable buffer with native editing and selection; defaults to false.
 ---@field width? number Per-call content width in cells or a fraction in (0,1], bounded by the profile and screen.
@@ -60,6 +66,8 @@
 ---@field completion? string Native input() completion specification; Vim mode uses completefunc/getcompletion.
 ---@field highlight? string|fun(text: string): [integer, integer, string][] Highlight callback/name returning sorted byte spans {start, exclusive_end, group}.
 ---@field validate? fun(text: string): boolean|string Vim mode: true accepts; false or an error string keeps the input open.
+---@field on_change? fun(text: string, context: input_tools.ChangeContext): function? Vim mode: initial and changed drafts; optionally return a cancellation function.
+---@field change_delay? integer Debounce on_change in milliseconds; defaults to 0. Confirmation flushes the latest draft.
 ---@field scope? string Accepted for vim.ui.input provider compatibility; layout follows profiles.input.
 
 ---@class input_tools.ScreenPosition

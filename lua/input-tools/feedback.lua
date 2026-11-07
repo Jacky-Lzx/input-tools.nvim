@@ -29,12 +29,14 @@ function M.close(a)
 end
 
 function M.render(a, box)
-  local text, group = a.validation_error or "", "InputToolsError"
+  local error = a.validation_error or a.change_error
+  local text = error or a.change_pending and "Checking…" or a.change_status or ""
+  local group = error and "InputToolsError" or "InputToolsHint"
   text = clip(text, math.max(1, box.width - 2))
   local border = a.style.border ~= "none" and a.style.border ~= ""
   if border then
     M.close(a)
-    if a.feedback_text ~= text then
+    if a.feedback_text ~= text or a.feedback_group ~= group then
       api.nvim_win_set_config(a.win, {
         footer = text == "" and "" or { { text, group } },
         footer_pos = "left",
@@ -72,7 +74,7 @@ function M.render(a, box)
   else
     M.close(a)
   end
-  a.feedback_text = text
+  a.feedback_text, a.feedback_group = text, group
 end
 
 return M
