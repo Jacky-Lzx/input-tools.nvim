@@ -33,8 +33,9 @@ function M.render(a, box)
   local hint = ""
   if a.opts.hints then
     local mode = api.nvim_get_mode().mode:sub(1, 1)
-    hint = mode == "s" and "SELECT · Type: replace · Enter: confirm · Esc: Normal"
-      or mode == "i" and "INSERT · Enter: confirm · Esc: Normal"
+    local enter = a.opts.multiline and "Enter: newline · Ctrl-S: confirm" or "Enter: confirm"
+    hint = mode == "s" and ("SELECT · Type: replace · " .. enter .. " · Esc: Normal")
+      or mode == "i" and ("INSERT · " .. enter .. " · Esc: Normal")
       or "NORMAL · i: edit · Enter: confirm · Esc: cancel"
   end
   local text = error or a.change_pending and "Checking…" or a.change_status or hint

@@ -16,3 +16,5 @@ input.input({ highlight = 42 }, function() end) -- expect-type-error
 input.input({ default = 42 }, function() end) -- expect-type-error
 input.input({ validate = true }, function() end) -- expect-type-error
 input.input({ on_change = "bad" }, function() end) -- expect-type-error
+input.input({ multiline = "yes" }, function() end) -- expect-type-error
+input.input({ history = true }, function() end) -- expect-type-error

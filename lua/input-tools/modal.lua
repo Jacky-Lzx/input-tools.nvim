@@ -163,6 +163,9 @@ complete_close = function(a, value)
     return
   end
   a.closed = true
+  if value ~= nil then
+    require("input-tools.history").add(a.opts.history, value)
+  end
   require("input-tools.changes").stop(a)
   require("input-tools.content").restore(a.initial)
   require("input-tools.feedback").close(a)
@@ -304,33 +307,50 @@ open_window = function(a)
         finish(a, value)
       end
     end
-    local function confirm()
+    local function accept_completion()
       local blink = package.loaded["blink.cmp"]
       if blink and vim.b[a.buf].completion and blink.is_menu_visible() then
         if not blink.accept() then
           blink.hide()
         end
-        return
+        return true
       end
       if vim.fn.pumvisible() == 1 then
-        api.nvim_feedkeys(api.nvim_replace_termcodes("<C-y>", true, false, true), "n", false)
-      else
-        local text = value(a)
-        require("input-tools.changes").flush(a)
-        if validate(a, text, true) and not a.change_error and not a.change_pending then
-          later(text)
-        end
+        api.nvim_feedkeys(api.nvim_replace_termcodes("<C-y>", true, false, true), "ni", false)
+        return true
+      end
+      return false
+    end
+    local function confirm()
+      if accept_completion() then
+        return
+      end
+      local text = value(a)
+      require("input-tools.changes").flush(a)
+      if validate(a, text, true) and not a.change_error and not a.change_pending then
+        later(text)
       end
     end
     local function bind_confirm()
       vim.keymap.set(
-        { "n", "i", "s" },
+        opts.multiline and "n" or { "n", "i", "s" },
         "<CR>",
         confirm,
         { buffer = a.buf, silent = true, desc = "Confirm input or accept completion" }
       )
+      if opts.multiline then
+        vim.keymap.set({ "n", "i", "s" }, "<C-s>", confirm, { buffer = a.buf, silent = true })
+        for _, key in ipairs({ "<CR>", "<S-CR>" }) do
+          vim.keymap.set({ "i", "s" }, key, function()
+            if not accept_completion() then
+              api.nvim_feedkeys(api.nvim_replace_termcodes("<CR>", true, false, true), "ni", false)
+            end
+          end, { buffer = a.buf, silent = true, desc = "Insert input newline" })
+        end
+      end
     end
     bind_confirm()
+    require("input-tools.history").attach(a, refresh)
     vim.keymap.set({ "n", "i", "s" }, "<C-c>", function()
       later(nil)
     end, { buffer = a.buf, silent = true, desc = "Cancel input" })
@@ -434,6 +454,11 @@ function M.open(opts, callback, config)
   assert(opts.prompt == nil or type(opts.prompt) == "string", "prompt must be a string")
   assert(opts.validate == nil or type(opts.validate) == "function", "validate must be a function")
   assert(opts.hints == nil or type(opts.hints) == "boolean", "hints must be a boolean")
+  assert(opts.multiline == nil or type(opts.multiline) == "boolean", "multiline must be a boolean")
+  assert(
+    opts.history == nil or type(opts.history) == "string" and opts.history ~= "",
+    "history must be a nonempty string"
+  )
   assert(
     opts.on_change == nil or type(opts.on_change) == "function",
     "on_change must be a function"

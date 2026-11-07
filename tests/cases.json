@@ -492,6 +492,37 @@
         "tests/hints_ui.py"
       ],
       "timeout": 60
+    },
+    {
+      "name": "history",
+      "suite": "unit",
+      "command": [
+        "{nvim}",
+        "--headless",
+        "-u",
+        "NONE",
+        "-i",
+        "NONE",
+        "--noplugin",
+        "-l",
+        "tests/history.lua"
+      ],
+      "files": [
+        "tests/history.lua"
+      ],
+      "timeout": 60
+    },
+    {
+      "name": "history_ui",
+      "suite": "ui",
+      "command": [
+        "{python}",
+        "tests/history_ui.py"
+      ],
+      "files": [
+        "tests/history_ui.py"
+      ],
+      "timeout": 60
     }
   ],
   "support": {

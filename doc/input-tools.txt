@@ -609,6 +609,25 @@ Validation errors, pending checks and on_change previews take precedence; hints
 return when that feedback is cleared. The feedback area adapts to screen width
 and never changes the editable value. Borderless inputs use an adjacent line.
 
+HISTORY AND MULTILINE                    *input-tools-history-multiline*
+
+`history="purpose"` opts a Vim input into a session-local history group.
+Accepted nonempty values are retained, newest first, with duplicates moved to
+the front. Cancelled drafts are not saved. Groups are isolated: use distinct
+keys for names, expressions or different projects. At most 50 values of up to
+8192 bytes per group and 50 groups are retained; nothing is persisted to disk.
+Up/Down browse older/newer values in single-line inputs; Ctrl-Up/Ctrl-Down
+work in both single-line and multiline inputs. Browsing forward restores the
+draft that preceded browsing. Editing a recalled value starts a new draft.
+Native completion menus retain their Up/Down navigation.
+
+`multiline=true` explicitly changes Insert/Select Enter (and Shift-Enter) to
+insert a newline. Ctrl-S confirms from any mode; Normal-mode Enter also
+confirms. Completion menus still consume Enter first. Esc leaves Insert or
+Select for Normal; Ctrl-C cancels. The value includes all newlines and paste
+uses native insertion. Without multiline=true the existing Enter-to-confirm
+policy remains, including for callers with multiline defaults or pasted text.
+
 `highlight` receives the full value (including newlines) and returns sorted
 `{start_byte, end_byte, "Group"}` spans, using zero-based byte offsets and
 exclusive ends like native `input()`. Spans may cross lines but must respect

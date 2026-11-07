@@ -69,6 +69,8 @@
 ---@field on_change? fun(text: string, context: input_tools.ChangeContext): function? Vim mode: initial and changed drafts; optionally return a cancellation function.
 ---@field change_delay? integer Debounce on_change in milliseconds; defaults to 0. Confirmation flushes the latest draft.
 ---@field hints? boolean Show mode-aware editing hints when no error or preview is present; defaults to false. Vim mode only.
+---@field history? string Opt-in session history key; Up/Down browse in single-line inputs, Ctrl-Up/Down in either input mode.
+---@field multiline? boolean In Insert/Select, Enter inserts a newline; Ctrl-S confirms from any mode. Defaults to false. Vim mode only.
 ---@field scope? string Accepted for vim.ui.input provider compatibility; layout follows profiles.input.
 
 ---@class input_tools.ScreenPosition

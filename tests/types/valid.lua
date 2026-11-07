@@ -34,6 +34,8 @@ local handle = api.input({
   end,
   change_delay = 20,
   hints = true,
+  history = "api-test",
+  multiline = true,
   on_change = function(text, ctx)
     ctx.set_status(text)
     ctx.set_error(nil)
