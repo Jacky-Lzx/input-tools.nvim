@@ -12,7 +12,7 @@ A floating command-line UI that keeps Neovim editing and completion.
 
 ## Requirements
 
-Neovim **0.12+**. Requires [base-tools.nvim](https://github.com/Jacky-Lzx/base-tools.nvim). Use one external command-line UI at a time.
+Neovim **0.12+**. Requires [base-tools.nvim](https://github.com/Jacky-Lzx/base-tools.nvim) 0.1.x. Use one external command-line UI at a time.
 
 ## Installation
 
