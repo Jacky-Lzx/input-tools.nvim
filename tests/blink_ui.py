@@ -87,7 +87,7 @@ def main():
         assert lua("return vim.b.completion and vim.bo.filetype=='input-tools-input'")
         lua("require('blink.cmp').show(); vim.wait(120)")
         menu = window('blink-cmp-menu')
-        assert menu, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,enabled=require('blink.cmp.config').enabled(),ids=require('blink.cmp.sources.lib').get_enabled_provider_ids('default'),result=require('input-tools.buffer').complete(0,'al')}")
+        assert menu, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,enabled=require('blink.cmp.config').enabled(),ids=require('blink.cmp.sources.lib').get_enabled_provider_ids('default'),result=require('base_tools.input.buffer').complete(0,'al')}")
         assert lua("return require('blink.cmp.sources.lib').get_enabled_provider_ids('default')") == ['input_tools']
         assert lua("return #require('blink.cmp').get_items()") == 2
         lua("if not require('blink.cmp').get_selected_item() then require('blink.cmp').select_next() end")

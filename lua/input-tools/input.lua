@@ -75,7 +75,7 @@ function M.input(opts, on_confirm, config)
   local request = {
     width = width,
     position = opts.position,
-    anchor = opts.position == "cursor" and require("input-tools.position").capture() or nil,
+    anchor = opts.position == "cursor" and require("base_tools.input.position").capture() or nil,
     title = opts.title,
     title_pos = opts.title_pos,
     prompt = native.prompt or "",

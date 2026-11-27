@@ -5,7 +5,13 @@
     "ui",
     "format"
   ],
-  "defaults": {},
+  "defaults": {
+    "BASE_TOOLS_PATH": "{root}/../base-tools.nvim",
+    "LUA_PATH": "$BASE_TOOLS_PATH/lua/?.lua;$BASE_TOOLS_PATH/lua/?/init.lua;;"
+  },
+  "requires": [
+    "path:$BASE_TOOLS_PATH/lua/base_tools/input.lua"
+  ],
   "cases": [
     {
       "name": "docs",
@@ -548,5 +554,12 @@
     "tests/run.sh": "Stable shell entry point for tests/run.py",
     "tests/types/valid.lua": "Consumer API contract fixture loaded by scripts/check_types.py"
   },
-  "manual": {}
+  "manual": {},
+  "fixtures": {
+    "base-tools.nvim": {
+      "repository": "Jacky-Lzx/base-tools.nvim",
+      "revision": "1156b82b651d3444e03c6b9f937e28fda4f2a605",
+      "path": "$BASE_TOOLS_PATH"
+    }
+  }
 }

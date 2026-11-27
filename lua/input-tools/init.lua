@@ -281,7 +281,7 @@ function M.setup(opts)
       if session ~= s or not view or not view.source_anchor then
         return
       end
-      local ok, point = pcall(require("input-tools.position").point, view.source_anchor)
+      local ok, point = pcall(require("base_tools.input.position").point, view.source_anchor)
       if ok and not vim.deep_equal(point, view.source_point) then
         render(s, true)
       end

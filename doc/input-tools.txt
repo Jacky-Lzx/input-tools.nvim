@@ -13,8 +13,8 @@ CONTENTS                                                         *input-tools*
 ==============================================================================
 QUICK START                                           *input-tools-quickstart*
 
-Requires Neovim 0.12+. No runtime dependencies. Use one external command-line
-UI at a time.
+Requires Neovim 0.12+. Requires base-tools.nvim on 'runtimepath'.
+Use one external command-line UI at a time.
 
 >lua
     require("input-tools").setup({})
@@ -44,7 +44,7 @@ SETUP
 >
     require("input-tools").setup({})
 <
-No runtime dependencies. The plugin draws the native command line near the
+Requires base-tools.nvim on 'runtimepath'. The plugin draws the native command line near the
 bottom and leaves editing, history, search and completion with Neovim.
 require() alone does not attach UI. It does not replace
 vim.ui.input/select/notify or keys.

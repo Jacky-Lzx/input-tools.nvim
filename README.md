@@ -12,7 +12,7 @@ A floating command-line UI that keeps Neovim editing and completion.
 
 ## Requirements
 
-Neovim **0.12+**. No runtime dependencies. Use one external command-line UI at a time.
+Neovim **0.12+**. Requires [base-tools.nvim](https://github.com/Jacky-Lzx/base-tools.nvim). Use one external command-line UI at a time.
 
 ## Installation
 
@@ -22,6 +22,7 @@ With lazy.nvim:
 {
   "Jacky-Lzx/input-tools.nvim",
   main = "input-tools",
+  dependencies = { "Jacky-Lzx/base-tools.nvim" },
   opts = {},
 }
 ```

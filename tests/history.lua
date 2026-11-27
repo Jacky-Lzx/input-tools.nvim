@@ -1,5 +1,5 @@
 vim.opt.rtp:prepend(vim.fn.getcwd())
-local history = require("input-tools.history")
+local history = require("base_tools.input.history")
 for i = 1, 60 do
   history.add("first", tostring(i))
 end

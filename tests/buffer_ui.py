@@ -41,7 +41,7 @@ def main():
             "_G.InputToolsComplete=function(lead,text,cursor) completion_args={lead,text,cursor}; return {'alpha','alpine'} end")
         open_input("default='你好',title='Color',highlight=InputToolsHighlight")
         assert lua('return hl_calls') == 1
-        marks = lua("return vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('input-tools.input-highlight'),0,-1,{details=true})")
+        marks = lua("return vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('base_tools.input.highlight'),0,-1,{details=true})")
         assert len(marks) == 1 and marks[0][3]['end_col'] == 6, marks
         keys('<Left><Right>')
         keys('<Esc>hlu<C-r>')
@@ -51,13 +51,13 @@ def main():
         lua("vim.api.nvim_exec_autocmds('ColorScheme',{}); vim.wait(80)")
         assert lua('return hl_calls') == 3
         keys('<Esc>ddi')
-        assert lua("return #vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('input-tools.input-highlight'),0,-1,{})") == 0
+        assert lua("return #vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('base_tools.input.highlight'),0,-1,{})") == 0
         close('')
 
         open_input("default='prefix al',completion='customlist,v:lua.InputToolsComplete'")
         assert lua('return vim.b.completion') is False, 'Blink must remain opt-in'
         keys('<C-x><C-u>')
-        assert lua('return vim.fn.pumvisible()') == 1, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,args=completion_args,mode=vim.api.nvim_get_mode().mode,result=require('input-tools.buffer').complete(0,'al')}")
+        assert lua('return vim.fn.pumvisible()') == 1, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,args=completion_args,mode=vim.api.nvim_get_mode().mode,result=require('base_tools.input.buffer').complete(0,'al')}")
         assert lua('return completion_args') == ['al', 'prefix al', 9], lua('return {completion_args,vim.api.nvim_win_get_cursor(0),vim.api.nvim_get_current_line()}')
         keys('<C-n><CR>')
         assert lua('return done') is False, 'Accepting a candidate must not confirm input'
@@ -70,7 +70,7 @@ def main():
             lua('vim.cmd.lcd(' + repr(temp) + ')')
             open_input("default='al',completion='file'")
             keys('<C-x><C-u>')
-            assert lua('return vim.fn.pumvisible()') == 1, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,args=completion_args,mode=vim.api.nvim_get_mode().mode,result=require('input-tools.buffer').complete(0,'al')}")
+            assert lua('return vim.fn.pumvisible()') == 1, lua("return {errmsg=vim.v.errmsg,messages=vim.fn.execute('messages'),cf=vim.bo.completefunc,args=completion_args,mode=vim.api.nvim_get_mode().mode,result=require('base_tools.input.buffer').complete(0,'al')}")
             keys('<C-n><CR>')
             close('alpha.txt')
             (Path(temp) / 'space alpha.txt').write_text('')
@@ -90,7 +90,7 @@ def main():
 
         # Full text and byte offsets remain consistent for multiline highlights.
         open_input("default='你\\n好',highlight='v:lua.InputToolsHighlight'")
-        marks = lua("return vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('input-tools.input-highlight'),0,-1,{details=true})")
+        marks = lua("return vim.api.nvim_buf_get_extmarks(0,vim.api.nvim_create_namespace('base_tools.input.highlight'),0,-1,{details=true})")
         assert marks[0][3]['end_row'] == 1 and marks[0][3]['end_col'] == 3, marks
         close('你\n好')
         # Bad callbacks do not leak stale marks or take away the editor UI.
