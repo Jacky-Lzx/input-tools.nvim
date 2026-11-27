@@ -13,7 +13,7 @@ CONTENTS                                                         *input-tools*
 ==============================================================================
 QUICK START                                           *input-tools-quickstart*
 
-Requires Neovim 0.10+. No runtime dependencies. Use one external command-line
+Requires Neovim 0.12+. No runtime dependencies. Use one external command-line
 UI at a time.
 
 >lua

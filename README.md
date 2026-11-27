@@ -12,7 +12,7 @@ A floating command-line UI that keeps Neovim editing and completion.
 
 ## Requirements
 
-Neovim **0.10+**. No runtime dependencies. Use one external command-line UI at a time.
+Neovim **0.12+**. No runtime dependencies. Use one external command-line UI at a time.
 
 ## Installation
 

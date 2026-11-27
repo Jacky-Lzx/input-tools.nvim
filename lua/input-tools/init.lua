@@ -7,6 +7,10 @@ local last_config, last_error
 local ns = vim.api.nvim_create_namespace("input-tools")
 local position_ns = vim.api.nvim_create_namespace("input-tools.position")
 
+local function check_version()
+  assert(vim.fn.has("nvim-0.12") == 1, "input-tools requires Neovim >= 0.12")
+end
+
 ---@return boolean
 function M.is_enabled()
   return session ~= nil
@@ -47,6 +51,7 @@ end
 ---@param on_confirm fun(value: string?)
 ---@return input_tools.InputHandle?
 function M.input(opts, on_confirm)
+  check_version()
   return require("input-tools.input").input(
     opts,
     on_confirm,
@@ -204,10 +209,10 @@ end
 ---@param opts? input_tools.Config
 ---@return input_tools.API
 function M.setup(opts)
+  check_version()
   assert(opts == nil or type(opts) == "table", "input-tools.nvim: setup expects a table")
   opts = vim.deepcopy(opts or {})
   local resolved = config.resolve(opts)
-  assert(vim.fn.has("nvim-0.10") == 1, "input-tools requires Neovim >= 0.10")
   for _, ui in ipairs(vim.api.nvim_list_uis()) do
     assert(
       not ui.ext_cmdline and not (resolved.popupmenu.enabled and ui.ext_popupmenu),
